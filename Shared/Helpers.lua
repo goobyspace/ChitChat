@@ -229,8 +229,13 @@ end;
 function core.GetMessageInsets(chatFrame)
 	local main = _G["ChatFrame1"];
 	local insets = main and (chatFrame == main or chatFrame.isDocked) and main.ChitChatSelectionInsets;
-	if insets then
-		return insets[1], insets[2], insets[3], insets[4];
+	local left, right = insets and insets[1] or 0, insets and insets[2] or 0;
+	if core.GetScrollBarInsets then
+		local scrollbarLeft, scrollbarRight = core.GetScrollBarInsets(chatFrame);
+		left, right = left + scrollbarLeft, right + scrollbarRight;
 	end;
-	return 0, 0, 0, 0;
+	if insets then
+		return left, right, insets[3], insets[4];
+	end;
+	return left, right, 0, 0;
 end;

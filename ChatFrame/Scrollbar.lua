@@ -187,7 +187,7 @@ function core.HideDefaultScrollBar(chatFrame)
 end;
 
 function core.GetScrollBarInsets(frame)
-	if not core.ScrollBarEnabled or not chatFrames[frame] or not GetConfig(frame, "showScrollbar") then
+	if not core.ScrollBarEnabled or not GetConfig(frame, "showScrollbar") then
 		return 0, 0;
 	end;
 	if GetConfig(frame, "scrollbarSideStringifiedValue") == "LEFT" then
