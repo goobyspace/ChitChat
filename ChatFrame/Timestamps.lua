@@ -3,7 +3,6 @@ local _, core = ...;
 local GetConfig = core.GetConfig;
 local hookedChatFrames = setmetatable({}, { __mode = "k" });
 local chatMessageMetadata = setmetatable({}, { __mode = "k" });
-local pendingTimestamps = setmetatable({}, { __mode = "k" });
 
 local function IsTimestamp(value)
 	return not (issecretvalue and issecretvalue(value)) and type(value) == "number" and value > 0;
@@ -84,13 +83,20 @@ function core:GetChatMessageTimestamp(chatFrame, messageIndex)
 	end;
 end;
 
-function core:SetNextChatMessageTimestamp(chatFrame, timestamp)
-	pendingTimestamps[chatFrame] = { timestamp = timestamp };
+function core:BackFillChatMessage(chatFrame, text, r, g, b, timestamp)
+	local messageCount = chatFrame:GetNumMessages();
+	-- chatframe's lua addmessage override bypasses the intrinsic secure method
+	chatFrame:BackFillMessage(text, r, g, b);
+	if chatFrame:GetNumMessages() > messageCount then
+		table.insert(chatMessageMetadata[chatFrame], 1, {
+			text = StripTimestamp(text),
+			timestamp = IsTimestamp(timestamp) and timestamp or nil,
+		});
+	end;
 end;
 
 function core:ResetChatMessageMetadata(chatFrame)
 	chatMessageMetadata[chatFrame] = {};
-	pendingTimestamps[chatFrame] = nil;
 end;
 
 function core:GetChatMessageText(chatFrame, messageIndex, text)
@@ -107,12 +113,7 @@ function core:GetChatMessageText(chatFrame, messageIndex, text)
 end;
 
 local function RecordMessage(chatFrame, message)
-	local pending = pendingTimestamps[chatFrame];
-	pendingTimestamps[chatFrame] = nil;
 	local timestamp = time();
-	if pending then
-		timestamp = pending.timestamp;
-	end;
 	local recordableMessage = type(message) == "string"
 		and not (issecretvalue and issecretvalue(message));
 	local rawMessage;
@@ -131,10 +132,7 @@ local function RecordMessage(chatFrame, message)
 			table.remove(messages, 1);
 		end;
 	end;
-	-- replaying old messages shouldn't mark tabs unread
-	if not pending then
-		core:MarkChatTabUnread(chatFrame);
-	end;
+	core:MarkChatTabUnread(chatFrame);
 end;
 
 local function RefreshVisibleTimestamps(chatFrame)

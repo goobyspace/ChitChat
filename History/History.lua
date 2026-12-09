@@ -110,8 +110,7 @@ local function GetChatHistories()
 				local firstMessageIndex = math.max(1, messageCount - lineLimit + 1);
 
 				for messageIndex = firstMessageIndex, messageCount do
-					local text, r, g, b, chatTypeID, messageAccessID, lineID =
-						core.GetChatMessageInfo(chatFrame, messageIndex);
+					local text, r, g, b = core.GetChatMessageInfo(chatFrame, messageIndex);
 					if IsReadableText(text) then
 						local timestamp, originalText = core:GetChatMessageTimestamp(chatFrame, messageIndex);
 						local line = {
@@ -119,9 +118,6 @@ local function GetChatHistories()
 							r = r,
 							g = g,
 							b = b,
-							chatTypeID = chatTypeID,
-							messageAccessID = messageAccessID,
-							lineID = lineID,
 							timestamp = timestamp,
 						};
 						for key, value in pairs(line) do
@@ -382,16 +378,15 @@ function core:RestoreChatHistory()
 		if IsNormalChatFrame(chatFrame) and IsHistoryEnabled(chatFrame) and type(lines) == "table" and #lines > 0 then
 			chatFrame:Clear();
 			core:ResetChatMessageMetadata(chatFrame);
-			for _, line in ipairs(lines) do
-				core:SetNextChatMessageTimestamp(chatFrame, line.timestamp);
-				chatFrame:AddMessage(
+			for lineIndex = #lines, 1, -1 do
+				local line = lines[lineIndex];
+				core:BackFillChatMessage(
+					chatFrame,
 					line.text,
 					line.r,
 					line.g,
 					line.b,
-					line.chatTypeID,
-					line.messageAccessID,
-					line.lineID
+					line.timestamp
 				);
 			end;
 		end;
