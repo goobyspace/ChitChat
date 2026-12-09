@@ -72,6 +72,25 @@ function core.GetChatWindowCount()
 	return math.max(NUM_CHAT_WINDOWS or 0, CHAT_FRAMES and #CHAT_FRAMES or 0);
 end;
 
+function core.GetChatMessageInfo(chatFrame, messageIndex)
+	local buffer = chatFrame.historyBuffer;
+	if not buffer then
+		return chatFrame:GetMessageInfo(messageIndex);
+	end;
+
+	local entry = buffer:GetEntryAtIndex(buffer:GetNumElements() - messageIndex + 1);
+	if (canaccesstable and not canaccesstable(entry)) or not entry then
+		return;
+	end;
+
+	-- getmessageinfo unpacks extraData even when only the text is requested
+	local extraData = entry.extraData;
+	if (not canaccesstable or canaccesstable(extraData)) and extraData then
+		return entry.message, entry.r, entry.g, entry.b, extraData[1], extraData[2], extraData[3];
+	end;
+	return entry.message, entry.r, entry.g, entry.b;
+end;
+
 function core.GetChatInputHeight(editBox, chatFrame)
 	if not editBox then
 		return 0;

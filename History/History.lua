@@ -111,7 +111,7 @@ local function GetChatHistories()
 
 				for messageIndex = firstMessageIndex, messageCount do
 					local text, r, g, b, chatTypeID, messageAccessID, lineID =
-						chatFrame:GetMessageInfo(messageIndex);
+						core.GetChatMessageInfo(chatFrame, messageIndex);
 					if IsReadableText(text) then
 						local timestamp, originalText = core:GetChatMessageTimestamp(chatFrame, messageIndex);
 						local line = {
@@ -239,7 +239,7 @@ function core:GetChatHistoryText(maxLines)
 	local lines = {};
 	if chatFrame.GetNumMessages and chatFrame.GetMessageInfo then
 		for messageIndex = 1, chatFrame:GetNumMessages() do
-			local text = chatFrame:GetMessageInfo(messageIndex);
+			local text = core.GetChatMessageInfo(chatFrame, messageIndex);
 			if IsReadableText(text) then
 				lines[#lines + 1] = core:GetChatMessageText(chatFrame, messageIndex, text);
 			end;

@@ -66,7 +66,7 @@ local function SeedChatMessageMetadata(chatFrame)
 	local messages = {};
 	if chatFrame.GetNumMessages and chatFrame.GetMessageInfo then
 		for messageIndex = 1, chatFrame:GetNumMessages() do
-			local message = chatFrame:GetMessageInfo(messageIndex);
+			local message = core.GetChatMessageInfo(chatFrame, messageIndex);
 			messages[#messages + 1] = {
 				text = type(message) == "string" and not (issecretvalue and issecretvalue(message))
 					and StripTimestamp(message) or nil,
@@ -143,7 +143,7 @@ local function RefreshVisibleTimestamps(chatFrame)
 	for lineIndex, line in ipairs(chatFrame.visibleLines) do
 		local messageIndex = messageCount - scrollOffset - lineIndex + 1;
 		if messageIndex > 0 then
-			local text = chatFrame:GetMessageInfo(messageIndex);
+			local text = core.GetChatMessageInfo(chatFrame, messageIndex);
 			if type(text) == "string" then
 				line:SetText(core:GetChatMessageText(chatFrame, messageIndex, text));
 			end;
